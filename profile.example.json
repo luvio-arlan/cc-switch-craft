@@ -9,7 +9,7 @@
     "api_key_env": "CUSTOM_GATEWAY_API_KEY",
     "default_model": "discount-gpt-6.3-astra",
     "reasoning_effort": "high",
-    "requires_openai_auth": true,
+    "requires_openai_auth": false,
     "remove_fallback_cards": true,
     "models": [
       {

@@ -76,7 +76,7 @@ python3 scripts/ccswitch_craft.py doctor
 | **接入模式** | 统一走 **直连（Direct）**，不开启冗余本地代理路由 |
 | **CC Switch 统一托管** | 写入 `settings_config.modelCatalog`，由 CC Switch 原生维护模型列表，随时一键切回官方 |
 | **模型命名与精简** | 采用官方标准命名（如 `GPT-6.3 Astra`、`Gemini 4 Neon`、`Gemini 4 Hydrogen`），无多余后缀、剔除不想用的旧模型 |
-| **认证与语音安全** | `experimental_bearer_token` 写在 `[model_providers.custom]` 内，默认保持 `requires_openai_auth = true`，不覆盖 `~/.codex/auth.json` 且保留桌面端语音输入（麦克风） |
+| **认证与语音权衡** | `experimental_bearer_token` 写在 `[model_providers.custom]` 内，不覆盖 `~/.codex/auth.json`；默认 `requires_openai_auth = false` 防止个人额度归零锁死发送按钮（待个人额度重置 > 0% 后可改回 `true` 同时恢复内置麦克风 `🎤`） |
 | **数据库安全** | `providers.meta` 使用干净的 `{"commonConfigEnabled": true}`，杜绝残缺 `usage_script` 导致解析报错 |
 | **零敏感泄露** | API Key 仅通过环境变量读取且绝不回显；内置测试与 CI 自动校验无敏感信息 |
 
@@ -85,7 +85,7 @@ python3 scripts/ccswitch_craft.py doctor
 ## 常见问题速查
 
 - **新对话仍显示「自定义 高」**：点一下「自定义 高」，在下拉列表里显式点选 `GPT-6.3 Astra`（不要点最上面的「默认」），Codex 会把选择模式切为 `"model"` 并记住。旧对话如果原本跑在别的模型 ID 上，也会显示「自定义」，切一下模型即可。
-- **桌面端“语音输入按钮消失” vs “额度已用完横幅”**：语音输入（麦克风）依赖 ChatGPT 账号登录态（`requires_openai_auth = true`）。若设为 `false` 虽能隐藏个人额度横幅，但会让 `account/read` 返回空并导致语音按钮消失；推荐保持 `requires_openai_auth = true`（横幅仅作展示、不影响实际走自定义网关，个人额度重置后自动消失）。
+- **桌面端“发送按钮置灰锁死” vs “语音输入按钮消失”**：这是 Codex 桌面端绑定的权衡。设 `requires_openai_auth = true` 会保留内置麦克风 `🎤`，但如果个人账号额度已归零（0%），桌面端 UI 会直接把发送按钮 `↑` 锁死置灰；此时必须先设为 `false` 解锁发送（用系统听写代替），等个人额度重置（> 0%）后再切回 `true`，后续请求全走自定义网关不再扣个人额度，即可同时拥有语音输入和正常发送。
 - **网关连不上 / 握手超时**：运行 `python3 scripts/ccswitch_craft.py doctor` 检查域名是否被代理软件解析为 `198.18.0.x` Fake-IP，若是则将网关域名加入 `DIRECT` 与 `fake-ip-filter`。
 
 ---
