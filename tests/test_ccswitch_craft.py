@@ -122,7 +122,7 @@ class TestCCSwitchCraft(unittest.TestCase):
             merged = toml_path.read_text(encoding="utf-8")
             self.assertIn('[mcp_servers.demo]', merged)
             self.assertIn('notify = ["echo", "done"]', merged)
-            self.assertIn('requires_openai_auth = false', merged)
+            self.assertIn('requires_openai_auth = true', merged)
             self.assertIn('[model_providers.custom]', merged)
             self.assertEqual(craft.run_doctor(settings, db, toml_path), [])
 

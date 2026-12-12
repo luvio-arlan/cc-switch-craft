@@ -76,7 +76,7 @@ Then reopen CC Switch and restart Codex (`Cmd + Q`). In Codex Desktop, click the
 | **Connection Mode** | Direct (`直连`) custom provider—no local proxy overhead |
 | **CC Switch Native Catalog** | Writes `settings_config.modelCatalog` directly so CC Switch manages `cc-switch-model-catalog.json` when switching between custom & official |
 | **Model Naming** | Clean official names (`GPT-6.3 Astra`, `Gemini 4 Neon`, `Gemini 4 Hydrogen`) with zero parenthetical noise |
-| **Auth Safety** | Writes `experimental_bearer_token` inside `[model_providers.custom]` with `requires_openai_auth = false`, preserving `~/.codex/auth.json` |
+| **Auth & Voice Safety** | Writes `experimental_bearer_token` inside `[model_providers.custom]` with `requires_openai_auth = true`, preserving `~/.codex/auth.json` and Codex Desktop Voice Input (`🎤`) |
 | **DB Schema Safety** | Always writes `{"commonConfigEnabled": true}` (omits partial `usage_script`) |
 | **Zero Secret Leaks** | API key comes from env var, never logged; CI enforces zero hardcoded secrets or personal paths |
 

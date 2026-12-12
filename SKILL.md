@@ -65,7 +65,7 @@ model_reasoning_effort = "high"
 name = "custom"
 base_url = "https://api.example.com/openai/v1"
 wire_api = "responses"
-requires_openai_auth = false
+requires_openai_auth = true
 experimental_bearer_token = "YOUR_API_KEY"
 ```
 
@@ -80,9 +80,10 @@ experimental_bearer_token = "YOUR_API_KEY"
    - Codex Desktop persists picker mode in `~/.codex/.codex-global-state.sqlite` under key `composer-model-picker-selection-mode-v1` (scoped per account).
    - If the value is `"default"`, the button displays `自定义` (Custom/Default) even when `config.toml` is already routing to your target model.
    - **Fix**: Click the picker button once and explicitly select your model (e.g., `GPT-6.3 Astra`, NOT `Default`). Codex flips the mode to `"model"` and shows the model name on every new chat thereafter. (Old threads resumed from a different uncataloged slug also display `自定义` until switched.)
-4. **Desktop "Usage limit reached" banner still appears after switching**
-   - Setting `requires_openai_auth = false` lets Codex run cleanly against the custom gateway without OpenAI OAuth.
-   - However, if `~/.codex/auth.json` still holds a logged-in personal ChatGPT account, Codex Desktop UI may still display that account's quota banner. The banner is cosmetic — requests still go to your custom gateway. Sign out of the personal account in Codex Desktop only if you want the banner completely removed.
+4. **Keep `requires_openai_auth = true` to preserve Voice Input (Microphone)**
+   - Codex Desktop's Voice Dictation (`🎤`) requires an active ChatGPT session from `account/read`.
+   - Setting `requires_openai_auth = false` makes `account/read` return `account: null`, which hides the personal quota banner **but also disables and hides the Voice Input button**.
+   - **Recommended default**: Keep `requires_openai_auth = true` so Voice Input stays available while chat traffic still routes through `[model_providers.custom]` via `experimental_bearer_token`. Any personal quota banner is cosmetic and clears once your personal quota resets.
 5. **CC Switch red error card: `meta 无法解析: missing field 'language'`**
    - CC Switch's Rust `ProviderMeta` parser requires every `usage_script` object to include `enabled`, `language`, and `code`.
    - For gateways that do not expose `/user/balance`, **omit `usage_script` entirely** and store `{"commonConfigEnabled": true}` in `providers.meta`.

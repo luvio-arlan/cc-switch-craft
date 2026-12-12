@@ -113,7 +113,7 @@ def build_codex_provider_toml(
     model: str,
     api_key: str,
     reasoning_effort: str = "high",
-    requires_openai_auth: bool = False,
+    requires_openai_auth: bool = True,
     provider_key: str = "custom",
 ) -> str:
     req_auth = "true" if requires_openai_auth else "false"
@@ -137,7 +137,7 @@ def merge_codex_config_toml(
     model: str,
     api_key: str,
     reasoning_effort: str = "high",
-    requires_openai_auth: bool = False,
+    requires_openai_auth: bool = True,
     provider_key: str = "custom",
     model_catalog_json: Optional[Path] = None,
 ) -> str:
@@ -259,7 +259,7 @@ def apply_codex_profile(
     base_url = str(codex_cfg["base_url"]).strip()
     default_model = str(codex_cfg["default_model"]).strip()
     reasoning_effort = str(codex_cfg.get("reasoning_effort", "high")).strip()
-    requires_openai_auth = bool(codex_cfg.get("requires_openai_auth", False))
+    requires_openai_auth = bool(codex_cfg.get("requires_openai_auth", True))
     models = list(codex_cfg.get("models", []))
     if not models:
         models = [{"id": default_model, "display_name": default_model}]
