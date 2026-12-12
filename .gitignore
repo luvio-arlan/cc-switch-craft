@@ -1,0 +1,16 @@
+# Local secrets & user profiles (never commit)
+profile.json
+*.local.json
+.env
+.env.*
+
+# Backups & databases
+*.db
+*.db-shm
+*.db-wal
+*.bak
+
+# Python & OS
+__pycache__/
+*.py[cod]
+.DS_Store

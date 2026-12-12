@@ -1,0 +1,38 @@
+{
+  "sidebar": {
+    "keep_apps": ["claude", "claude-desktop", "codex", "opencode"]
+  },
+  "codex": {
+    "provider_name": "Custom Gateway (Direct)",
+    "website_url": "https://api.example.com",
+    "base_url": "https://api.example.com/openai/v1",
+    "api_key_env": "CUSTOM_GATEWAY_API_KEY",
+    "default_model": "discount-gpt-6.3-astra",
+    "reasoning_effort": "high",
+    "requires_openai_auth": false,
+    "remove_fallback_cards": true,
+    "models": [
+      {
+        "id": "discount-gpt-6.3-astra",
+        "display_name": "GPT-6.3 Astra",
+        "context_window": 272000,
+        "reasoning_levels": ["low", "medium", "high", "xhigh"],
+        "default_reasoning_level": "high"
+      },
+      {
+        "id": "discount-gemini-4-neon",
+        "display_name": "Gemini 4 Neon",
+        "context_window": 1000000,
+        "reasoning_levels": ["low", "medium", "high", "xhigh"],
+        "default_reasoning_level": "high"
+      },
+      {
+        "id": "discount-gemini-4-hydrogen",
+        "display_name": "Gemini 4 Hydrogen",
+        "context_window": 1000000,
+        "reasoning_levels": ["low", "medium", "high", "xhigh"],
+        "default_reasoning_level": "high"
+      }
+    ]
+  }
+}
