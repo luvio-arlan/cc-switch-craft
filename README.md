@@ -100,7 +100,7 @@ cc-switch-craft/
 │   ├── ccswitch_craft.py           # Zero-dep Python 3.8+ CLI (init / sidebar / apply / codex / switch / doctor)
 │   └── verify.sh                   # Blocking 4-step verification gate
 ├── tests/test_ccswitch_craft.py    # T0/T1/T2 unit, parity, security negative-control & leak-guard suite
-└── .github/workflows/ci.yml        # Matrix CI (Ubuntu + macOS, Python 3.9 & 3.12)
+└── .github/workflows/ci.yml        # Matrix CI (Ubuntu + macOS, Python 3.11 & 3.12)
 ```
 
 ---
