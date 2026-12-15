@@ -5,10 +5,12 @@ description: >-
   Claude Code, Claude Desktop, and OpenCode with custom/discounted AI gateways.
   Covers sidebar slimming (visibleApps), direct mode vs local proxy, safe CC Switch DB
   provider meta handling, native Codex modelCatalog unification, clean official model
-  display names, eliminating the Codex "Custom / Default" picker quirk, and Fake-IP DNS
-  diagnostics. Zero company or secret info hardcoded.
+  display names, eliminating the Codex "Custom / Default" picker quirk, Fake-IP DNS
+  diagnostics, and fixing repeated VS Code Claude Code folder-trust prompts under isolated
+  CLAUDE_CONFIG_DIR setups. Zero company or secret info hardcoded.
   中英通用：CC Switch 与 Codex 自定义网关配置精华（侧栏精简、直连优先、原生模型目录统一管理、
-  官方标准命名、剔除旧模型、解决 Codex 显示“自定义 高”与额度横幅、避坑诊断）。
+  官方标准命名、剔除旧模型、解决 Codex 显示“自定义 高”与额度横幅、解决 VS Code 隔离
+  CLAUDE_CONFIG_DIR 下 Claude Code 反复弹出信任窗口、避坑诊断）。
 license: MIT
 compatibility: Zero-dep Python 3.8+ CLI; works with Antigravity, Claude Code, Codex, and OpenCode.
 ---
@@ -112,7 +114,30 @@ Inside `~/.cc-switch/cc-switch.db` (`providers.settings_config` for `app_type = 
 
 ---
 
-## 5. Automated CLI Usage (`scripts/ccswitch_craft.py`)
+## 5. VS Code + Isolated `CLAUDE_CONFIG_DIR` (`~/.claude-ccswitch`): Repeated Trust Prompt Loop
+
+When VS Code runs the Claude Code extension (`anthropic.claude-code` 2.1.346+) with an isolated `CLAUDE_CONFIG_DIR` (e.g. `~/.claude-ccswitch`) and a process wrapper, users can hit a recurring **`Trust this folder in Claude Code?`** modal on every VS Code launch even after clicking **Trust folder**.
+
+### Root Cause (Two Stacking Factors)
+1. **Empty VS Code windows default `cwd` to `$HOME`, and Claude Code refuses to persist `$HOME` trust from the UI**:
+   - With `"window.restoreWindows": "all"` (or any new empty window) and the Claude Code sidebar open, the extension starts with `cwd = $HOME`.
+   - Newer Claude Code checks `claude --setting-sources user workspace-trust --json` and explicitly marks `$HOME` as `session_only` on write (`workspaceTrust recorded nothing (session_only)` / `Claude Code did not record workspace trust for $HOME; the folder is asked about again in a new window`). Clicking **Trust folder** never writes `$HOME` into `.claude.json`, so the prompt loops on every new empty window.
+2. **Split trust state across `CLAUDE_CONFIG_DIR`**:
+   - Existing project trust records live in `~/.claude.json`, while the isolated VS Code instance reads `$CLAUDE_CONFIG_DIR/.claude.json` (e.g. `~/.claude-ccswitch/.claude.json`). Previously trusted projects prompt once again until recorded in the isolated `.claude.json`.
+
+### Permanent Fix (Recommended: Steps 1 + 2)
+1. **Stop VS Code from restoring empty windows**: Set `"window.restoreWindows": "folders"` in VS Code User `settings.json` (`~/Library/Application Support/Code/User/settings.json` on macOS).
+2. **Sync project trust & optionally seed `$HOME` in `$CLAUDE_CONFIG_DIR/.claude.json`** (back up first, preserve `0600` mode):
+   - Copy `projects[<path>].hasTrustDialogAccepted = true` entries from `~/.claude.json` into `$CLAUDE_CONFIG_DIR/.claude.json`.
+   - Although the UI button refuses to *write* `$HOME`, `claude workspace-trust --json` *does* honor an explicit `"$HOME": {"hasTrustDialogAccepted": true}` entry on read. Seeding `$HOME` eliminates prompts on blank windows too (safe when your wrapper forces `--setting-sources=user` whenever `cwd == $HOME`).
+3. **Verify & restart**: Run `CLAUDE_CONFIG_DIR="$HOME/.claude-ccswitch" <claude-bin> --setting-sources user workspace-trust --json` inside `$HOME` and your project folders to confirm `{"trusted": true}`, then fully quit and reopen VS Code (`Cmd + Q`).
+4. **Security boundary note**:
+   - Keep VS Code's native `security.workspace.trust.enabled` enabled unless you specifically want to turn off VS Code's untrusted-repo guard.
+   - Folder trust only governs loading repo-local `.claude/settings.json` / `.mcp.json` / `.vscode` configs; it has **zero impact** on OS/network-layer egress isolation or anti-leak tools (e.g. local proxy gates / `pf` guards).
+
+---
+
+## 6. Automated CLI Usage (`scripts/ccswitch_craft.py`)
 
 ```bash
 # 1. Quit CC Switch (Cmd+Q), then slim the sidebar to 4 apps

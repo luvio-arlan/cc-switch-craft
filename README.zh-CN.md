@@ -17,7 +17,7 @@
 
 ## 为什么做这个项目
 
-用 **CC Switch（4.0.x）** 管理 **Codex（CLI + 桌面端）**、Claude Code 与 OpenCode 接入自定义/折扣 AI 网关时，经常踩到以下 6 个隐蔽坑：
+用 **CC Switch（4.0.x）** 管理 **Codex（CLI + 桌面端）**、**VS Code Claude Code** 与 OpenCode 接入自定义/折扣 AI 网关时，经常踩到以下 7 个隐蔽坑：
 
 1. **侧栏臃肿 & 改配置被覆盖**：默认显示十几个用不到的应用；如果开着 CC Switch 直接改 `settings.json` 或 `cc-switch.db`，退出时会被内存旧状态覆盖。
 2. **数据库 `meta` 报红无法读取**：在 `providers.meta` 写入不完整的 `usage_script`（缺少 `language` / `code`），CC Switch 会直接报错 `meta 无法解析` 并禁用卡片。
@@ -25,6 +25,7 @@
 4. **每次新对话显示「自定义 高」而非模型名**：Codex 桌面端在 `.codex-global-state.sqlite` 里记录了 `composer-model-picker-selection-mode-v1`，停在 `"default"` 时就会显示 `自定义`，而不是实际模型的官方名称。
 5. **命名杂乱 & 多余兜底卡**：模型显示名带一堆括号后缀很丑，放着正价兜底卡又容易误点多花钱。
 6. **顶层 Token 失效 & TUN Fake-IP 拦截**：Codex 会忽略顶层 `experimental_bearer_token`；代理软件的 `198.18.0.0/15` Fake-IP 会导致直连网关超时。
+7. **VS Code 隔离 `CLAUDE_CONFIG_DIR` 下反复弹出 Claude Code 信任窗**：新版 Claude Code（`2.1.346+`）启动强制校验目录信任；VS Code 打开空白窗口时默认 `cwd=$HOME`，而 Claude Code 拒绝从弹窗持久化保存 `$HOME` 的信任（`session_only`），叠加 `~/.claude-ccswitch/.claude.json` 与 `~/.claude.json` 隔离，导致每次打开都重复弹窗。
 
 `cc-switch-craft` 把这些实战经验沉淀为 **一份通用 Agent Skill（[SKILL.md](./SKILL.md)）** 和 **一个零依赖 Python CLI（`scripts/ccswitch_craft.py`）**，不含任何公司或私人信息，换机器或随时复用都能一键到位。
 
@@ -86,6 +87,10 @@ python3 scripts/ccswitch_craft.py doctor
 
 - **新对话仍显示「自定义 高」**：点一下「自定义 高」，在下拉列表里显式点选 `GPT-6.3 Astra`（不要点最上面的「默认」），Codex 会把选择模式切为 `"model"` 并记住。旧对话如果原本跑在别的模型 ID 上，也会显示「自定义」，切一下模型即可。
 - **桌面端“发送按钮置灰锁死” vs “语音输入按钮消失”**：这是 Codex 桌面端绑定的权衡。设 `requires_openai_auth = true` 会保留内置麦克风 `🎤`，但如果个人账号额度已归零（0%），桌面端 UI 会直接把发送按钮 `↑` 锁死置灰；此时必须先设为 `false` 解锁发送（用系统听写代替），等个人额度重置（> 0%）后再切回 `true`，后续请求全走自定义网关不再扣个人额度，即可同时拥有语音输入和正常发送。
+- **VS Code 每次打开都弹 `Trust this folder in Claude Code?`（点了 Trust 下次还弹）**：
+  - **原因**：① VS Code 开了 `"window.restoreWindows": "all"` 或新建空白窗口时，右侧 Claude Code 面板会以家目录 `$HOME` 自动拉起，而新版 Claude Code 硬编码不持久化保存 `$HOME` 的弹窗授权（日志见 `workspaceTrust recorded nothing (session_only)`）；② 若 VS Code 通过 `CLAUDE_CONFIG_DIR=~/.claude-ccswitch` 做了配置隔离，它读取 `~/.claude-ccswitch/.claude.json` 而非旧的 `~/.claude.json`，老项目也会重新问一次。
+  - **根治（推荐方案）**：① 在 VS Code 用户 `settings.json` 把 `"window.restoreWindows"` 改为 `"folders"`，不再恢复空白窗口；② 备份后将 `~/.claude.json` 里已信任项目的 `hasTrustDialogAccepted: true` 同步到 `~/.claude-ccswitch/.claude.json`，并可一并手动写入 `"$HOME": {"hasTrustDialogAccepted": true}`（Claude CLI 虽不会通过按钮自动写入 `$HOME`，但启动校验时认可手动写入的条目；配合 wrapper 在 `$HOME` 下强制 `--setting-sources=user` 时安全可控）；③ `Cmd + Q` 完全重启 VS Code。
+  - **安全说明**：该设置只涉及项目目录内的 `.claude/settings.json` / `.mcp.json` 加载策略，**完全不影响**网络出口代理闸门、内核 `pf` 防旁路等系统/网络层防护工具（如 Claude Shield）；VS Code 原生 `security.workspace.trust.enabled` 建议继续保持开启以拦截陌生开源仓库。
 - **网关连不上 / 握手超时**：运行 `python3 scripts/ccswitch_craft.py doctor` 检查域名是否被代理软件解析为 `198.18.0.x` Fake-IP，若是则将网关域名加入 `DIRECT` 与 `fake-ip-filter`。
 
 ---

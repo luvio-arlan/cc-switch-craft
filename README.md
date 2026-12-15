@@ -17,7 +17,7 @@
 
 ## Why This Exists
 
-Wiring **CC Switch (4.0.x)** and **Codex (CLI + Desktop)** to a custom or discounted OpenAI-compatible gateway repeatedly trips over six subtle, undocumented traps:
+Wiring **CC Switch (4.0.x)** and **Codex (CLI + Desktop)** / **VS Code Claude Code** to a custom or discounted gateway repeatedly trips over seven subtle, undocumented traps:
 
 1. **Sidebar clutter & silent overwrites**: Dozens of unused apps crowd CC Switch's sidebar, and editing `settings.json` while CC Switch is running gets silently reverted on quit.
 2. **Broken `providers.meta` cards**: Writing an incomplete `usage_script` into `cc-switch.db` triggers `missing field 'language'` red error banners in CC Switch.
@@ -25,6 +25,7 @@ Wiring **CC Switch (4.0.x)** and **Codex (CLI + Desktop)** to a custom or discou
 4. **"Custom High" (`自定义 高`) instead of the model name**: Codex Desktop stores picker mode in `.codex-global-state.sqlite` (`composer-model-picker-selection-mode-v1`); when stuck on `"default"`, every new chat shows `Custom` instead of the actual model name.
 5. **Noisy naming & unwanted fallback clutter**: Appending channel tags to model names breaks visual polish, and keeping full-price fallback cards risks accidental overspending.
 6. **Top-level token & Fake-IP traps**: Codex ignores top-level `experimental_bearer_token`, and TUN Fake-IP (`198.18.0.0/15`) silently breaks direct gateway requests.
+7. **VS Code + isolated `CLAUDE_CONFIG_DIR` infinite trust-prompt loop**: Newer Claude Code extensions check `workspace-trust` on launch; empty VS Code windows default `cwd` to `$HOME`, which Claude Code refuses to persist from the UI (`session_only`), while isolated `~/.claude-ccswitch/.claude.json` lacks trust records from `~/.claude.json`. Fix by setting `"window.restoreWindows": "folders"`, syncing trusted projects (and optionally `$HOME` when wrapped with `--setting-sources=user`) into `$CLAUDE_CONFIG_DIR/.claude.json`, and fully restarting VS Code (`Cmd + Q`)—with zero impact on network/egress isolation guards.
 
 `cc-switch-craft` packages all of these fixes into **one portable Agent Skill (`SKILL.md`)** and **one zero-dependency Python CLI (`scripts/ccswitch_craft.py`)**.
 
