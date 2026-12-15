@@ -1,33 +1,76 @@
 {
+  "providerName": "Company",
+  "providerId": "company",
+  "websiteUrl": "https://gateway.example.com",
+  "anthropicBaseUrl": "https://gateway.example.com/anthropic",
+  "openaiBaseUrl": "https://gateway.example.com/openai/v1",
+  "apiKeyEnv": "CUSTOM_GATEWAY_API_KEY",
+  "discountPrefix": "pool-",
+  "discountLabel": "Discount Pool",
+  "upstreamLabel": "Upstream Fallback",
+  "isolatedClaudeDir": "~/.claude-ccswitch",
+  "noProxyDomains": [
+    "gateway.example.com",
+    ".example.com"
+  ],
   "sidebar": {
     "keep_apps": ["claude", "claude-desktop", "codex", "opencode"]
   },
+  "models": {
+    "sonnet": "claude-sonnet-5-5",
+    "opus": "claude-opus-5-5",
+    "fable": "gemini-4-neon",
+    "haiku": "gemini-4-hydrogen",
+    "subagent": "gemini-4-hydrogen",
+    "default": "gemini-4-hydrogen",
+    "fast": "glm-5.4",
+    "codex": "gpt-6.3-astra"
+  },
+  "upstreamOverrides": {
+    "fable": "claude-opus-5-5"
+  },
+  "displayNames": {
+    "sonnet": "Claude Sonnet 5.5",
+    "opus": "Claude Opus 5.5",
+    "fable": "Gemini 4 Neon",
+    "haiku": "Gemini 4 Hydrogen"
+  },
+  "context1mRoles": [
+    "sonnet",
+    "opus",
+    "fable",
+    "subagent",
+    "default"
+  ],
+  "contextSuffix": "[1m]",
+  "autoCompactWindow": 1000000,
+  "disableTelemetry": true,
+  "disableBalanceQuery": true,
   "codex": {
     "provider_name": "Custom Gateway (Direct)",
-    "website_url": "https://api.example.com",
-    "base_url": "https://api.example.com/openai/v1",
+    "website_url": "https://gateway.example.com",
+    "base_url": "https://gateway.example.com/openai/v1",
     "api_key_env": "CUSTOM_GATEWAY_API_KEY",
-    "default_model": "discount-gpt-6.3-astra",
+    "default_model": "pool-gpt-6.3-astra",
     "reasoning_effort": "high",
     "requires_openai_auth": false,
-    "remove_fallback_cards": true,
     "models": [
       {
-        "id": "discount-gpt-6.3-astra",
+        "id": "pool-gpt-6.3-astra",
         "display_name": "GPT-6.3 Astra",
         "context_window": 272000,
         "reasoning_levels": ["low", "medium", "high", "xhigh"],
         "default_reasoning_level": "high"
       },
       {
-        "id": "discount-gemini-4-neon",
+        "id": "pool-gemini-4-neon",
         "display_name": "Gemini 4 Neon",
         "context_window": 1000000,
         "reasoning_levels": ["low", "medium", "high", "xhigh"],
         "default_reasoning_level": "high"
       },
       {
-        "id": "discount-gemini-4-hydrogen",
+        "id": "pool-gemini-4-hydrogen",
         "display_name": "Gemini 4 Hydrogen",
         "context_window": 1000000,
         "reasoning_levels": ["low", "medium", "high", "xhigh"],

@@ -1,6 +1,8 @@
-# Local secrets & user profiles (never commit)
+# Local secrets & user profiles (NEVER commit)
 profile.json
+gateway.json
 *.local.json
+profiles/*.local.json
 .env
 .env.*
 
@@ -9,8 +11,10 @@ profile.json
 *.db-shm
 *.db-wal
 *.bak
+*.bak.*
 
 # Python & OS
 __pycache__/
 *.py[cod]
+.pytest_cache/
 .DS_Store
